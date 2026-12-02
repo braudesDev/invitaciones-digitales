@@ -44,7 +44,10 @@
     <!-- ======================================== -->
     <!-- 3. NOS CASAMOS - Mensaje principal       -->
     <!-- ======================================== -->
-    @if (data.frasePrincipal || data.mensajePrincipal) {
+    @if (
+      data.mostrarMensajePrincipal !== false &&
+      (data.frasePrincipal || data.mensajePrincipal)
+    ) {
       <div
         [attr.data-aos]="
           data.animacionesAOS !== false
@@ -136,6 +139,7 @@
           [data]="data.ceremonia"
           [recepcionData]="data.recepcion"
           [fechaEvento]="data.fecha"
+          [tipoEvento]="data.tipo || 'boda'"
         ></app-ceremonia-section>
       </div>
     }
@@ -268,7 +272,71 @@
     }
 
     <!-- ======================================== -->
-    <!-- 10. DRESS CODE - Instrucciones           -->
+    <!-- 10. PADRES - Honrar a los padres         -->
+    <!-- ======================================== -->
+    @if (data.padres) {
+      <div
+        [attr.data-aos]="
+          data.animacionesAOS !== false
+            ? getAOSAnimation('padres', data.estiloAOS || 'clasico')
+            : null
+        "
+        [attr.data-aos-duration]="
+          data.animacionesAOS !== false
+            ? getAOSConfig(data.estiloAOS || 'clasico').duracion
+            : null
+        "
+        [attr.data-aos-easing]="
+          data.animacionesAOS !== false
+            ? getAOSConfig(data.estiloAOS || 'clasico').easing
+            : null
+        "
+        [attr.data-aos-delay]="
+          data.animacionesAOS !== false ? getAOSDelay('padres') : null
+        "
+      >
+        <app-padres-section
+          [data]="data.padres"
+          [tipoEvento]="data.tipo || 'boda'"
+        ></app-padres-section>
+      </div>
+    }
+
+    <!-- ======================================== -->
+    <!-- 11. PADRINOS - Agradecimiento            -->
+    <!-- ======================================== -->
+    @if (data.mostrarPadrinos !== false && padrinosFormateados.length > 0) {
+      <div
+        [attr.data-aos]="
+          data.animacionesAOS !== false
+            ? getAOSAnimation('padrinos', data.estiloAOS || 'clasico')
+            : null
+        "
+        [attr.data-aos-duration]="
+          data.animacionesAOS !== false
+            ? getAOSConfig(data.estiloAOS || 'clasico').duracion
+            : null
+        "
+        [attr.data-aos-easing]="
+          data.animacionesAOS !== false
+            ? getAOSConfig(data.estiloAOS || 'clasico').easing
+            : null
+        "
+        [attr.data-aos-delay]="
+          data.animacionesAOS !== false ? getAOSDelay('padrinos') : null
+        "
+      >
+        <app-padrinos-section
+          [data]="padrinosFormateados"
+          [titulo]="data.tituloPadrinos || ''"
+          [tipoEvento]="data.tipo || 'boda'"
+          [fontFamily]="data.fontFamily || 'Playfair Display, Georgia, serif'"
+        ></app-padrinos-section>
+      </div>
+    }
+
+    <!-- ======================================== -->
+    <!-- 12. DRESS CODE - Instrucciones           -->
     <!-- ======================================== -->
     @if (data.dressCode) {
       <div
@@ -294,66 +362,6 @@
         <app-dresscode-section
           [data]="dressCodeFormateado"
         ></app-dresscode-section>
-      </div>
-    }
-
-    <!-- ======================================== -->
-    <!-- 11. PADRES - Honrar a los padres         -->
-    <!-- ======================================== -->
-    @if (data.padres) {
-      <div
-        [attr.data-aos]="
-          data.animacionesAOS !== false
-            ? getAOSAnimation('padres', data.estiloAOS || 'clasico')
-            : null
-        "
-        [attr.data-aos-duration]="
-          data.animacionesAOS !== false
-            ? getAOSConfig(data.estiloAOS || 'clasico').duracion
-            : null
-        "
-        [attr.data-aos-easing]="
-          data.animacionesAOS !== false
-            ? getAOSConfig(data.estiloAOS || 'clasico').easing
-            : null
-        "
-        [attr.data-aos-delay]="
-          data.animacionesAOS !== false ? getAOSDelay('padres') : null
-        "
-      >
-        <app-padres-section [data]="data.padres"></app-padres-section>
-      </div>
-    }
-
-    <!-- ======================================== -->
-    <!-- 12. PADRINOS - Agradecimiento            -->
-    <!-- ======================================== -->
-    @if (data.padrinos) {
-      <div
-        [attr.data-aos]="
-          data.animacionesAOS !== false
-            ? getAOSAnimation('padrinos', data.estiloAOS || 'clasico')
-            : null
-        "
-        [attr.data-aos-duration]="
-          data.animacionesAOS !== false
-            ? getAOSConfig(data.estiloAOS || 'clasico').duracion
-            : null
-        "
-        [attr.data-aos-easing]="
-          data.animacionesAOS !== false
-            ? getAOSConfig(data.estiloAOS || 'clasico').easing
-            : null
-        "
-        [attr.data-aos-delay]="
-          data.animacionesAOS !== false ? getAOSDelay('padrinos') : null
-        "
-      >
-        <app-padrinos-section
-          [data]="padrinosFormateados"
-          [titulo]="'Nuestros Padrinos'"
-          [fontFamily]="data.fontFamily || 'Playfair Display, Georgia, serif'"
-        ></app-padrinos-section>
       </div>
     }
 

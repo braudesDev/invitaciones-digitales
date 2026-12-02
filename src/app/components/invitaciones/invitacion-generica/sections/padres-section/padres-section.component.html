@@ -3,7 +3,7 @@
 @if (data) {
   <div class="padres-container" [style.font-family]="data.fontFamily">
     <div class="padres-header">
-      <h2 class="padres-titulo">Con la bendición de nuestros padres</h2>
+      <h2 class="padres-titulo">{{ getTituloSeccionPadres() }}</h2>
       <div class="padres-divider">
         <span class="divider-line"></span>
         <span class="divider-icon">✦</span>
@@ -17,7 +17,7 @@
       <!-- ========================================== -->
       @if (data.madreNovia || data.padreNovia) {
         <div class="padres-card">
-          <h3 class="card-titulo">Padres de {{ data.novia || "la Novia" }}</h3>
+          <h3 class="card-titulo">{{ getTituloTarjetaUno() }}</h3>
           <div class="padres-lista">
             <!-- Madre de la novia -->
             @if (data.madreNovia) {
@@ -62,7 +62,7 @@
       <!-- ========================================== -->
       @if (data.madreNovio || data.padreNovio) {
         <div class="padres-card">
-          <h3 class="card-titulo">Padres de {{ data.novio || "el Novio" }}</h3>
+          <h3 class="card-titulo">{{ getTituloTarjetaDos() }}</h3>
           <div class="padres-lista">
             <!-- Madre del novio -->
             @if (data.madreNovio) {

@@ -3,6 +3,8 @@
 export interface PadrinoAsignado {
   nombre: string;
   rol: string;
+  rolPersonalizado?: string;
+  descripcionPersonalizada?: string;
   fontFamily?: string;
   // observaciones?: string;
 }
@@ -23,13 +25,26 @@ export type TipoRolPadrino =
   | 'bautizo'
   | 'vestido'
   | 'comunion'
+  | 'generacion'
+  | 'diploma'
+  | 'anilloGraduacion'
+  | 'apadrinamiento'
   | 'personalizado';
+
+export type TipoEventoPadrino =
+  | 'boda'
+  | 'xv'
+  | 'bautizo'
+  | 'comunion'
+  | 'cumpleaños'
+  | 'graduacion'
+  | 'otro';
 
 export interface RolPadrinoInfo {
   nombre: string;
   icon: string;
   descripcion: string;
-  sugeridoPara: ('boda' | 'xv' | 'bautizo' | 'comunion' | 'cumpleaños')[];
+  sugeridoPara: TipoEventoPadrino[];
   tipo: 'individual' | 'pareja';
 }
 
@@ -153,22 +168,65 @@ export const ROLES_PADrinos: Record<TipoRolPadrino, RolPadrinoInfo> = {
     sugeridoPara: ['comunion'],
     tipo: 'individual',
   },
+  generacion: {
+    nombre: 'Padrino / Madrina de Generación',
+    icon: 'https://res.cloudinary.com/drsyb53ae/image/upload/v1796111437/image-iZKfmUSHuQtDn1W2NBIwoLZ0epsnzZ_tqh5bi.png',
+    descripcion:
+      'Acompañan a todo el grupo en el cierre de la etapa académica y representan el orgullo de la generación.',
+    sugeridoPara: ['graduacion'],
+    tipo: 'individual',
+  },
+  diploma: {
+    nombre: 'Padrino / Madrina de Graduación',
+    icon: 'https://res.cloudinary.com/drsyb53ae/image/upload/v1796111443/image-u9dVGO7QT7CIALND5lGkDAfPNdCSqe_lpkhlv.png',
+    descripcion:
+      'Acompañan de forma cercana al graduado en la entrega de diplomas y celebración de su logro.',
+    sugeridoPara: ['graduacion'],
+    tipo: 'individual',
+  },
+  anilloGraduacion: {
+    nombre: 'Padrino / Madrina de Anillo o Brindis',
+    icon: 'https://res.cloudinary.com/drsyb53ae/image/upload/v1796141068/image-loPbHafY1QdkfQ1qG1w03tNpNijfxI_vtzdvc.png',
+    descripcion:
+      'Entregan el anillo conmemorativo o encabezan el brindis por este nuevo paso profesional.',
+    sugeridoPara: ['graduacion'],
+    tipo: 'individual',
+  },
+  apadrinamiento: {
+    nombre: 'Padrino / Madrina de Honor',
+    icon: 'https://res.cloudinary.com/drsyb53ae/image/upload/v1784655103/image-8J371flGy7HB7q2MNCiUQARQUA2UOU_mvghgd.png',
+    descripcion:
+      'Brindan consejo, apoyo y buenos deseos para el festejo y la nueva etapa.',
+    sugeridoPara: ['graduacion', 'cumpleaños', 'otro'],
+    tipo: 'individual',
+  },
   personalizado: {
     nombre: 'Rol Personalizado',
     icon: 'https://res.cloudinary.com/drsyb53ae/image/upload/v1784655493/image-K6ajnEunSyn0dpLf3ZXfW4cvI1dCO3_ums5ts.png',
     descripcion:
       'Define tu propio rol y significado para este padrino especial.',
-    sugeridoPara: ['boda', 'xv', 'bautizo', 'comunion', 'cumpleaños'],
+    sugeridoPara: [
+      'boda',
+      'xv',
+      'bautizo',
+      'comunion',
+      'cumpleaños',
+      'graduacion',
+      'otro',
+    ],
     tipo: 'individual',
   },
 };
 
 export function getRolesPorEvento(tipoEvento: string): TipoRolPadrino[] {
+  const tipo = (tipoEvento || 'boda').toLowerCase();
   const roles: TipoRolPadrino[] = [];
+
   for (const [key, value] of Object.entries(ROLES_PADrinos)) {
-    if (value.sugeridoPara.includes(tipoEvento as any)) {
+    if (value.sugeridoPara.includes(tipo as TipoEventoPadrino)) {
       roles.push(key as TipoRolPadrino);
     }
   }
-  return roles;
+
+  return roles.length > 0 ? roles : ['personalizado'];
 }

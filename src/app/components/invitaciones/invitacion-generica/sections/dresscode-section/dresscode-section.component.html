@@ -1,6 +1,6 @@
 <!-- dresscode-section.component.html -->
 
-@if (data) {
+@if (data && data.mostrarSeccion !== false) {
   <div class="dresscode-section" [style.font-family]="data.fontFamily">
     <div class="dresscode-header">
       <h2 class="dresscode-titulo">

@@ -220,11 +220,12 @@ export class FormularioInvitacionComponent implements OnInit {
     fontFamily: "'Playfair Display', serif", // Fuente por defecto
     frasePrincipal: '',
     mensajePrincipal: '',
+    mostrarMensajePrincipal: true,
     historia: {
       // Sección de historia por defecto
       mostrarSeccion: true,
       estilo: 'timeline',
-      titulo: 'Nuestra Historia',
+      titulo: '',
       descripcion: '',
       momentos: [],
     },
@@ -273,6 +274,7 @@ export class FormularioInvitacionComponent implements OnInit {
     },
     padres: {
       // Datos de padres (vacíos)
+      mostrarSeccion: true,
       padreNovia: '',
       madreNovia: '',
       padreNovio: '',
@@ -281,6 +283,8 @@ export class FormularioInvitacionComponent implements OnInit {
       novia: '',
     },
     padrinos: [], // Lista de padrinos (vacía)
+    mostrarPadrinos: true, // 👈 AGREGAR
+    tituloPadrinos: '', // 👈 AGREGAR
     confirmacion: { telefono: '', whatsapp: '', link: '' }, // Confirmación (vacía)
     confirmacionData: {
       mostrarSeccion: true,
@@ -443,19 +447,39 @@ export class FormularioInvitacionComponent implements OnInit {
             data.historia = {
               mostrarSeccion: true,
               estilo: 'timeline',
-              titulo: 'Nuestra Historia',
+              titulo: '',
               descripcion: data.historia || '',
               momentos: [],
             };
           } else {
             if (!data.historia.momentos) data.historia.momentos = [];
-            if (!data.historia.titulo)
-              data.historia.titulo = 'Nuestra Historia';
+            if (data.historia.titulo === undefined) data.historia.titulo = '';
             if (!data.historia.estilo) data.historia.estilo = 'timeline';
             if (data.historia.mostrarSeccion === undefined)
               data.historia.mostrarSeccion = true;
             if (!data.historia.descripcion) data.historia.descripcion = '';
           }
+        }
+
+        // --- PROCESAR PADRES ---
+        if (data.padres) {
+          if (data.padres.mostrarSeccion === undefined) {
+            data.padres.mostrarSeccion = true;
+          }
+          if (data.padres.titulo === undefined) {
+            data.padres.titulo = '';
+          }
+        }
+
+        // --- PROCESAR PADRINOS ---
+        if (!Array.isArray(data.padrinos)) {
+          data.padrinos = [];
+        }
+        if (data.mostrarPadrinos === undefined) {
+          data.mostrarPadrinos = true;
+        }
+        if (data.tituloPadrinos === undefined) {
+          data.tituloPadrinos = '';
         }
 
         // 👇 AGREGAR MIGRACIÓN DE REGALOS AQUÍ
@@ -535,13 +559,33 @@ export class FormularioInvitacionComponent implements OnInit {
           }
         }
 
-        // --- ASIGNAR DATOS ---
+        /// --- ASIGNAR DATOS ---
         this.nuevaInvitacion = {
           ...this.nuevaInvitacion,
           ...data,
           photos: data.photos || [],
           padrinos: data.padrinos || [],
+          padres: {
+            ...this.nuevaInvitacion.padres,
+            ...(data.padres || {}),
+            mostrarSeccion:
+              data.padres?.mostrarSeccion !== undefined
+                ? data.padres.mostrarSeccion
+                : true,
+            titulo: data.padres?.titulo ?? '',
+          },
         };
+
+        // --- NORMALIZAR VISIBILIDAD MENSAJE PRINCIPAL ---
+        this.nuevaInvitacion.mostrarMensajePrincipal =
+          this.nuevaInvitacion.mostrarMensajePrincipal !== false;
+
+        // --- NORMALIZAR VISIBILIDAD Y TÍTULO DE PADRINOS ---
+        this.nuevaInvitacion.mostrarPadrinos =
+          this.nuevaInvitacion.mostrarPadrinos !== false;
+        if (this.nuevaInvitacion.tituloPadrinos === undefined) {
+          this.nuevaInvitacion.tituloPadrinos = '';
+        }
 
         // --- DETECTAR PALETA POR COLORES ---
         this.detectarPaletaPorColores();
@@ -807,6 +851,8 @@ export class FormularioInvitacionComponent implements OnInit {
     // --- PREPARAR OBJETO PARA GUARDAR ---
     const invitacionParaGuardar = {
       ...this.nuevaInvitacion,
+      mostrarMensajePrincipal:
+        this.nuevaInvitacion.mostrarMensajePrincipal !== false,
       padrinos: padrinosFiltrados,
       anfitrionId: user.uid,
     };
@@ -823,7 +869,9 @@ export class FormularioInvitacionComponent implements OnInit {
       await setDoc(ref, invitacionParaGuardar);
       Swal.fire('Éxito', 'Invitación guardada correctamente', 'success');
 
+      //-----------------------------
       // --- RESETEAR FORMULARIO ---
+      //-----------------------------
       this.nuevaInvitacion = {
         name: '',
         slug: '',
@@ -841,10 +889,11 @@ export class FormularioInvitacionComponent implements OnInit {
         fontFamily: "'Playfair Display', serif",
         frasePrincipal: '',
         mensajePrincipal: '',
+        mostrarMensajePrincipal: true,
         historia: {
           mostrarSeccion: true,
           estilo: 'timeline',
-          titulo: 'Nuestra Historia',
+          titulo: '',
           descripcion: '',
           momentos: [],
         },
@@ -866,6 +915,7 @@ export class FormularioInvitacionComponent implements OnInit {
           descripcion: '',
         },
         dressCode: {
+          mostrarSeccion: true,
           estilo: '',
           colores: [],
           coloresReservados: [],
@@ -873,8 +923,10 @@ export class FormularioInvitacionComponent implements OnInit {
           descripcion: '',
           sugerencia: '',
           notaAdicional: '',
+          fontFamily: "'Playfair Display', serif",
         },
         padres: {
+          mostrarSeccion: true,
           padreNovia: '',
           madreNovia: '',
           padreNovio: '',
@@ -887,6 +939,8 @@ export class FormularioInvitacionComponent implements OnInit {
           padreNovioFallecido: false,
         },
         padrinos: [],
+        mostrarPadrinos: true, // 👈 AGREGAR
+        tituloPadrinos: '', // 👈 AGREGAR
         regalos: {
           mostrarSeccion: true,
           estilo: 'tarjetas',
@@ -2230,4 +2284,342 @@ export class FormularioInvitacionComponent implements OnInit {
 
   //Animaciones
   acordeonAnimaciones: boolean = false;
+
+  // ==============================================================
+  // VISIBILIDAD: FRASE Y MENSAJE PRINCIPAL
+  // ==============================================================
+  get mostrarMensajePrincipal(): boolean {
+    return this.nuevaInvitacion.mostrarMensajePrincipal !== false;
+  }
+
+  set mostrarMensajePrincipal(value: boolean) {
+    this.nuevaInvitacion.mostrarMensajePrincipal = Boolean(value);
+  }
+
+  // ==============================================================
+  // 3.14 HELPERS POR TIPO DE EVENTO (FRASE Y MENSAJE PRINCIPAL)
+  // ==============================================================
+  getPlaceholderFrasePrincipal(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'xv':
+        return 'Ej: ¡Mis XV años!';
+      case 'cumpleaños':
+        return 'Ej: ¡Celebremos juntos!';
+      case 'graduacion':
+        return 'Ej: ¡Un logro más!, ¡Me graduo!';
+      case 'otro':
+        return 'Ej: ¡Nos reunimos a celebrar!';
+      default:
+        return 'Ej: ¡Nos casamos!';
+    }
+  }
+
+  getTooltipFrasePrincipal(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'xv':
+        return "Frase corta y llamativa para la portada. Ejemplo: '¡Mis XV años!', 'Una noche mágica', 'Comienza una nueva etapa'.";
+      case 'cumpleaños':
+        return "Frase corta y llamativa para la portada. Ejemplo: '¡Celebremos juntos!', 'Un año más de vida', '¡A festejar!'.";
+      case 'graduacion':
+        return "Frase corta y llamativa para la portada. Ejemplo: '¡Lo logré!', 'Fin de una etapa, inicio de otra', '¡Nos graduamos!'.";
+      case 'otro':
+        return "Frase corta y llamativa para la portada. Ejemplo: '¡Nos reunimos a celebrar!', 'Gran encuentro', '¡Acompáñanos!'.";
+      default:
+        return "Frase corta y llamativa que aparecerá en la portada de la invitación. Ejemplo: '¡Nos casamos!', '¡Sí, acepto!', 'El amor nos une'.";
+    }
+  }
+
+  getPlaceholderMensajePrincipal(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'xv':
+        return 'Ej: Con la bendición de Dios y mis padres, te invito a celebrar mis XV años en una noche inolvidable...';
+      case 'cumpleaños':
+        return 'Ej: Quiero compartir contigo un año más de vida. ¡Acompáñame a celebrar este día tan especial!';
+      case 'graduacion':
+        return 'Ej: Después de mucho esfuerzo y dedicación, llega el momento de celebrar este gran logro. ¡Te espero!';
+      case 'otro':
+        return 'Ej: Nos dará mucho gusto contar con tu presencia en esta celebración tan especial para nosotros.';
+      default:
+        return 'Ej: Con mucha alegría queremos compartir contigo el inicio de nuestra vida juntos. ¡Acompáñanos en nuestra boda!';
+    }
+  }
+
+  getTooltipMensajePrincipal(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'xv':
+        return 'Mensaje de bienvenida para tus invitados de XV años donde expresas la emoción de esta nueva etapa.';
+      case 'cumpleaños':
+        return 'Mensaje para invitar a tus familiares y amigos a festejar tu cumpleaños.';
+      case 'graduacion':
+        return 'Palabras de agradecimiento y bienvenida para celebrar tu graduación con tus seres queridos.';
+      case 'otro':
+        return 'Mensaje descriptivo de bienvenida que explica el motivo de la reunión o festejo.';
+      default:
+        return 'Mensaje romántico y de bienvenida para invitar a tus seres queridos a celebrar su boda.';
+    }
+  }
+
+  // ==============================================================
+  // HELPERS DE REDACCIÓN POR TIPO DE EVENTO (HISTORIA)
+  // ==============================================================
+  getPlaceholderHistoriaTitulo(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'xv':
+        return 'Ej: Mi Historia / Mis XV';
+      case 'cumpleaños':
+        return 'Ej: Mi Historia / Un Año Más';
+      case 'graduacion':
+        return 'Ej: Mi Camino / Logros';
+      case 'otro':
+        return 'Ej: Nuestra Historia';
+      default:
+        return 'Ej: Nuestra Historia';
+    }
+  }
+
+  getPlaceholderHistoriaDescripcion(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'xv':
+        return 'Cada etapa me trajo a este día especial';
+      case 'cumpleaños':
+        return 'Momentos que han marcado este año';
+      case 'graduacion':
+        return 'Pasos que hicieron posible este logro';
+      case 'otro':
+        return 'Momentos que nos trajeron hasta aquí';
+      default:
+        return 'Cada momento nos trajo hasta aquí';
+    }
+  }
+
+  getAyudaHistoriaMomentos(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'xv':
+        return 'Agrega recuerdos o etapas importantes hasta tus XV años';
+      case 'cumpleaños':
+        return 'Agrega momentos destacados o recuerdos de este año';
+      case 'graduacion':
+        return 'Agrega hitos importantes de tu etapa académica';
+      case 'otro':
+        return 'Agrega los momentos más importantes de la celebración';
+      default:
+        return 'Agrega los momentos más importantes de su historia';
+    }
+  }
+
+  // ==============================================================
+  // HELPERS DE REDACCIÓN POR TIPO DE EVENTO (CEREMONIA)
+  // ==============================================================
+  getDescripcionAcordeonCeremonia(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'graduacion':
+        return 'Completa los detalles de dónde se realizará la ceremonia académica.';
+      case 'cumpleaños':
+        return 'Completa los detalles del lugar donde iniciará la celebración.';
+      case 'otro':
+        return 'Completa los detalles del lugar donde se realizará el evento.';
+      default:
+        return 'Completa los detalles de dónde se realizará la ceremonia.';
+    }
+  }
+
+  getPlaceholderLugarCeremonia(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'xv':
+        return 'Ej: Parroquia San Francisco / Salón principal';
+      case 'cumpleaños':
+        return 'Ej: Jardín Las Rosas / Salón del evento';
+      case 'graduacion':
+        return 'Ej: Auditorio Universitario / Paraninfo';
+      case 'otro':
+        return 'Ej: Auditorio / Centro de eventos';
+      default:
+        return 'Ej: Parroquia San Francisco de Asís';
+    }
+  }
+
+  getTooltipLugarCeremonia(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'graduacion':
+        return 'Nombre del auditorio, recinto o sede donde se llevará a cabo la ceremonia.';
+      case 'cumpleaños':
+      case 'otro':
+        return 'Nombre del lugar donde se realizará esta parte del evento.';
+      default:
+        return 'Nombre del lugar o templo donde se realizará la ceremonia.';
+    }
+  }
+
+  getTooltipHoraCeremonia(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'graduacion':
+        return 'Hora de inicio de la ceremonia de graduación.';
+      case 'cumpleaños':
+      case 'otro':
+        return 'Hora de inicio de esta actividad o ceremonia.';
+      default:
+        return 'Hora de inicio de la ceremonia.';
+    }
+  }
+
+  getLabelImagenCeremonia(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'cumpleaños':
+      case 'graduacion':
+      case 'otro':
+        return 'Imagen del recinto o lugar';
+      default:
+        return 'Imagen del templo';
+    }
+  }
+
+  getPlaceholderImagenCeremonia(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'cumpleaños':
+      case 'graduacion':
+      case 'otro':
+        return 'Sube una imagen del lugar';
+      default:
+        return 'Sube una imagen del templo';
+    }
+  }
+
+  getTooltipImagenCeremonia(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'graduacion':
+        return '💡 Sube una foto del auditorio o recinto para que los invitados lo ubiquen fácilmente.';
+      case 'cumpleaños':
+      case 'otro':
+        return '💡 Sube una foto del lugar para que tus invitados lo reconozcan fácilmente.';
+      default:
+        return '💡 Sube una foto del templo para que tus invitados la reconozcan fácilmente. Ejemplo: Una foto de la fachada del templo.';
+    }
+  }
+
+  // ==============================================================
+  // HELPERS DE REDACCIÓN POR TIPO DE EVENTO (ACORDEÓN PADRES)
+  // ==============================================================
+  getDescripcionAcordeonPadres(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'xv':
+      case 'cumpleaños':
+      case 'graduacion':
+      case 'otro':
+        return 'Registra los datos de los padres para mostrarlos en la invitación.';
+      default:
+        return 'Registra los datos de los padres de los novios para honrarlos en la invitación.';
+    }
+  }
+
+  getPlaceholderTituloPadres(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'xv':
+        return 'Ej: Con la bendición de mis padres';
+      case 'cumpleaños':
+        return 'Ej: Con el cariño de mis padres';
+      case 'graduacion':
+        return 'Ej: Con el apoyo de mis padres';
+      case 'otro':
+        return 'Ej: Con el cariño de nuestros padres';
+      default:
+        return 'Ej: Con la bendición de nuestros padres';
+    }
+  }
+
+  getLabelMadreGrupoUno(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'xv':
+      case 'cumpleaños':
+      case 'graduacion':
+      case 'otro':
+        return 'Madre';
+      default:
+        return 'Madre de la Novia';
+    }
+  }
+
+  getPlaceholderMadreGrupoUno(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'xv':
+      case 'cumpleaños':
+      case 'graduacion':
+      case 'otro':
+        return 'Nombre de la madre';
+      default:
+        return 'Madre de la novia';
+    }
+  }
+
+  getLabelPadreGrupoUno(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'xv':
+      case 'cumpleaños':
+      case 'graduacion':
+      case 'otro':
+        return 'Padre';
+      default:
+        return 'Padre de la Novia';
+    }
+  }
+
+  getPlaceholderPadreGrupoUno(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'xv':
+      case 'cumpleaños':
+      case 'graduacion':
+      case 'otro':
+        return 'Nombre del padre';
+      default:
+        return 'Padre de la novia';
+    }
+  }
+
+  //PLACEHOLDER DE PADRINOS
+
+  getPlaceholderNombrePadrino(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'xv':
+        return 'Ej: Lucía Morales / Padrinos de pastel';
+      case 'cumpleaños':
+        return 'Ej: Carlos y Ana';
+      case 'graduacion':
+        return 'Ej: Lic. Roberto Gómez / Padrino de generación';
+      case 'otro':
+        return 'Ej: Nombre del padrino o madrina';
+      default:
+        return 'Ej: Rocío y Pedro';
+    }
+  }
+
+  // DressCode helpers
+  getDescripcionEstiloEvento(estilo: string): string {
+    return getEstiloDescripcion(estilo, this.nuevaInvitacion.tipo);
+  }
+
+  getPlaceholderDressCodeDescripcion(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'xv':
+        return 'Ej: Acompáñanos a celebrar estos XV años con un atuendo acorde.';
+      case 'graduacion':
+        return 'Ej: Etiqueta o traje formal para celebrar el cierre de etapa.';
+      case 'cumpleaños':
+        return 'Ej: Ven cómodo y listo para celebrar este día especial.';
+      case 'bautizo':
+      case 'comunion':
+        return 'Ej: Tonos suaves y sobrios para acompañar la ceremonia.';
+      default:
+        return 'Te sugerimos estos tonos para que te sientas cómodo y disfrutes con nosotros.';
+    }
+  }
+
+  getPlaceholderDressCodeNota(): string {
+    switch (this.nuevaInvitacion.tipo) {
+      case 'xv':
+        return 'Ej: El tono rosa palo está reservado para la festejada.';
+      case 'graduacion':
+        return 'Ej: Evitar tonos muy informales durante la ceremonia.';
+      default:
+        return 'Los padrinos vestirán de blanco, por favor evita este color.';
+    }
+  }
 }

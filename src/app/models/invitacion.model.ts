@@ -6,6 +6,7 @@ import { Confirmacion } from './confirmacion.model';
 import { Consideraciones } from './consideraciones.model';
 import { Contador } from './contador.model';
 import { AudioConfig } from './audio.model';
+import { DressCode } from './dress-code.model';
 
 // ================================================================
 // INTERFAZ: Invitación Completa
@@ -29,6 +30,7 @@ export interface InvitacionCompleta {
   fontFamily: string; // Fuente tipográfica
   frasePrincipal?: string; // Frase destacada
   mensajePrincipal?: string; // Mensaje descriptivo
+  mostrarMensajePrincipal?: boolean; // Mostrar u ocultar frase y mensaje principal
 
   // --- Secciones ---
   historia?: {
@@ -59,17 +61,11 @@ export interface InvitacionCompleta {
     descripcion?: string;
   };
 
-  dressCode: {
-    estilo: string;
-    colores: string[];
-    coloresReservados: string[];
-    titulo: string;
-    descripcion: string;
-    sugerencia: string;
-    notaAdicional: string;
-  };
+  dressCode: DressCode;
 
   padres: {
+    mostrarSeccion?: boolean;
+    titulo?: string;
     padreNovia: string;
     madreNovia: string;
     padreNovio: string;
@@ -84,6 +80,8 @@ export interface InvitacionCompleta {
   };
 
   padrinos: PadrinoAsignado[];
+  mostrarPadrinos?: boolean;
+  tituloPadrinos?: string;
   regalos: Regalos;
 
   confirmacion: {

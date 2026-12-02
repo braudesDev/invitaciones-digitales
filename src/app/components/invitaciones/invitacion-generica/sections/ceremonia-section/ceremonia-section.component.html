@@ -1,7 +1,7 @@
 @if (data && (data.lugar || data.direccion || data.hora)) {
   <div class="ceremonia-container" [style.font-family]="data?.fontFamily">
     <!-- Título de la sección -->
-    <h1 class="titulo-ceremonia">Donde Comienza Nuestra Historia</h1>
+    <h1 class="titulo-ceremonia">{{ getTituloSeccionCeremonia() }}</h1>
     <!--Divisor-->
     <div class="ceremonia-divider">
       <span class="divider-line"></span>
@@ -15,7 +15,7 @@
           @if (data.imagenTemplo) {
             <img
               [src]="data.imagenTemplo"
-              alt="Ceremonia Religiosa"
+              [alt]="getTituloTarjetaCeremonia()"
               class="imagen-tarjeta"
             />
           } @else {

@@ -27,7 +27,8 @@ import { NgIcon } from '@ng-icons/core';
 export class PadrinosSectionComponent implements AfterViewInit, OnDestroy {
   // 👇 CAMBIAR DE string[] a PadrinoAsignado[]
   @Input() data: PadrinoAsignado[] = [];
-  @Input() titulo: string = 'Nuestros Padrinos';
+  @Input() titulo: string = '';
+  @Input() tipoEvento: string = 'boda';
   @Input() fontFamily: string = "'Playfair Display', Georgia, serif";
 
   private swiperInstance: any;
@@ -229,5 +230,27 @@ export class PadrinosSectionComponent implements AfterViewInit, OnDestroy {
         },
       },
     });
+  }
+
+  private get tipoNormalizado(): string {
+    return (this.tipoEvento || 'boda').toLowerCase();
+  }
+
+  get tituloEfectivo(): string {
+    if (this.titulo && this.titulo.trim() !== '') {
+      return this.titulo.trim();
+    }
+
+    switch (this.tipoNormalizado) {
+      case 'xv':
+        return 'Mis Padrinos';
+      case 'cumpleaños':
+      case 'graduacion':
+        return 'Padrinos de Honor';
+      case 'otro':
+        return 'Padrinos y Acompañantes';
+      default:
+        return 'Nuestros Padrinos';
+    }
   }
 }

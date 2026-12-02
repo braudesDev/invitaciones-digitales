@@ -7,6 +7,15 @@ export type EstiloDressCode =
   | 'boho'
   | 'playa';
 
+export type TipoEventoDressCode =
+  | 'boda'
+  | 'xv'
+  | 'bautizo'
+  | 'comunion'
+  | 'cumpleaños'
+  | 'graduacion'
+  | 'otro';
+
 // Definición de cada estilo
 export interface EstiloInfo {
   valor: EstiloDressCode;
@@ -85,6 +94,7 @@ export const COLORES_DISPONIBLES: string[] = [
 
 // 👇 Interface para el Dress Code (para usar en InvitacionCompleta)
 export interface DressCode {
+  mostrarSeccion?: boolean; // 👈 Checkbox para activar/desactivar sección
   estilo: string; // Permitir string vacío para "no seleccionado"
   coloresReservados: string[];
   colores: string[];
@@ -92,7 +102,7 @@ export interface DressCode {
   descripcion: string;
   sugerencia: string;
   notaAdicional: string;
-  fontFamily: string;
+  fontFamily?: string;
 }
 
 // 👇 Función helper para obtener el nombre del estilo
@@ -108,8 +118,50 @@ export function getEstiloIcon(estilo: string): string {
   return encontrado?.icon || '';
 }
 
-export function getEstiloDescripcion(estilo: string): string {
+export function getEstiloDescripcion(
+  estilo: string,
+  tipoEvento?: string,
+): string {
   if (!estilo) return '';
+  const tipo = (tipoEvento || 'boda').toLowerCase();
+
+  if (tipo === 'graduacion') {
+    if (estilo === 'elegante' || estilo === 'formal') {
+      return 'Etiqueta o traje formal / vestido largo; ideal para ceremonia y cena de graduación.';
+    }
+    if (estilo === 'semi-formal' || estilo === 'casual-elegante') {
+      return 'Traje o blazer sin corbata / vestido midi o conjunto arreglado para festejo.';
+    }
+  }
+
+  if (tipo === 'xv') {
+    if (estilo === 'elegante' || estilo === 'formal') {
+      return 'Vestido de gala o cóctel y traje formal para acompañar la celebración de XV años.';
+    }
+    if (estilo === 'semi-formal' || estilo === 'casual-elegante') {
+      return 'Vestido corto o midi y camisa/saco arreglado para fiesta de XV años.';
+    }
+  }
+
+  if (tipo === 'bautizo' || tipo === 'comunion') {
+    if (
+      estilo === 'elegante' ||
+      estilo === 'formal' ||
+      estilo === 'semi-formal'
+    ) {
+      return 'Atuendo sobrio y arreglado en tonos suaves, ideal para ceremonia y reunión familiar.';
+    }
+    if (estilo === 'casual-elegante') {
+      return 'Ropa cómoda y cuidada en tonos claros para celebrar en familia.';
+    }
+  }
+
+  if (tipo === 'cumpleaños' || tipo === 'otro') {
+    if (estilo === 'casual-elegante' || estilo === 'semi-formal') {
+      return 'Look arreglado pero cómodo, adaptado al ambiente y horario de la celebración.';
+    }
+  }
+
   const encontrado = ESTILOS_DISPONIBLES.find((e) => e.valor === estilo);
   return encontrado?.descripcion || '';
 }

@@ -19,11 +19,20 @@ import { Consideraciones } from '../models/consideraciones.model';
 import { Confirmacion } from '../models/confirmacion.model';
 import { AudioConfig } from '../models/audio.model';
 
+export type TipoEvento =
+  | 'boda'
+  | 'xv'
+  | 'cumpleaños'
+  | 'graduacion'
+  | 'bautizo'
+  | 'otro'
+  | string;
+
 export interface Invitacion {
   id: string;
   name: string;
   slug: string;
-  tipo: 'boda' | 'xv' | 'bautizo' | 'cumples';
+  tipo: TipoEvento;
 
   // PRINCIPALES
   descripcion?: string;
@@ -35,6 +44,7 @@ export interface Invitacion {
   // MENSAJES
   frasePrincipal?: string;
   mensajePrincipal?: string;
+  mostrarMensajePrincipal?: boolean;
   fraseDeInvValida?: string;
   mensajePersonalizado?: string;
 
@@ -84,6 +94,8 @@ export interface Invitacion {
   };
 
   padrinos?: string[];
+  mostrarPadrinos?: boolean;
+  tituloPadrinos?: string;
   damas?: string[];
 
   itinerario?: {
